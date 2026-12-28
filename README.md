@@ -8,6 +8,8 @@ velocità delle ventole con una curva in base alla temperatura.
 *Open source menu bar app for macOS: CPU and GPU temperatures, and a temperature-based fan curve on
 Intel Macs. The app is available in English and Italian.*
 
+![ThermoMac con dati di prova: temperature nella barra dei menu e curva delle ventole](docs/schermata.jpg)
+
 ## Funzioni
 
 - **Barra dei menu**: temperatura di CPU e GPU, e se vuoi la velocità delle ventole. Sopra 90° il valore diventa rosso.
