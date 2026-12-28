@@ -29,7 +29,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    @Published var tab: MainTab = ProcessInfo.processInfo.environment["TAB"] == "i" ? .settings : .about
+    @Published var tab = MainTab.about
 
     /// Aggiorna la barra dei menu.
     var onChange: (() -> Void)?

@@ -6,6 +6,9 @@ enum AppInfo {
     static let author = "SeppanG"
     static let repository = URL(string: "https://github.com/SeppanG/ThermoMac")!
 
+    /// Il simbolo comune delle app di SeppanG (disegno originale, Resources/Badge.svg).
+    static let badge = Bundle.main.image(forResource: "Badge")
+
     static let version: String = {
         guard let version = value("CFBundleShortVersionString"), let build = value("CFBundleVersion") else { return "–" }
         return "\(version) (build \(build))"
@@ -33,6 +36,13 @@ struct AboutTab: View {
                         Text(L("Creata da \(AppInfo.author). Licenza MIT.", "Created by \(AppInfo.author). MIT license."))
                             .foregroundStyle(.secondary)
                         Link(L("Codice sorgente su GitHub", "Source code on GitHub"), destination: AppInfo.repository)
+                    }
+                    Spacer()
+                    VStack(spacing: 4) {
+                        if let badge = AppInfo.badge {
+                            Image(nsImage: badge).resizable().frame(width: 48, height: 48).accessibilityHidden(true)
+                        }
+                        Text(L("Creata con Claude", "Made with Claude")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 ForEach(AppInfo.releases) { release in

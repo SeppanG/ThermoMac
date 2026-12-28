@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           ./build.sh
-          for T in i a; do
+          for T in a; do
             TAB=$T build/ThermoMac.app/Contents/MacOS/ThermoMac --demo -AppleLanguages "(it)" & P=$!
             sleep 9; screencapture -x $T.png; kill $P
             sips -Z 1400 -s format jpeg -s formatOptions 70 $T.png --out $T.jpg >/dev/null
