@@ -18,7 +18,13 @@ final class AppModel: ObservableObject {
             guard settings != oldValue else { return }
             settings.save(to: defaults)
             if settings.mode != oldValue.mode { smoothers = [:] }
-            control()
+            if settings.cpuSensor != oldValue.cpuSensor || settings.gpuSensor != oldValue.gpuSensor {
+                // I valori letti finora vengono da un altro sensore: si aspetta la prossima lettura.
+                smoothers = [:]
+                poll()
+            } else {
+                control()
+            }
             onChange?()
         }
     }
@@ -89,8 +95,9 @@ final class AppModel: ObservableObject {
         isPolling = true
         demo?.advance()
         let wantsAll = windowIsOpen
+        let (cpuSensor, gpuSensor) = (settings.cpuSensor, settings.gpuSensor)
         queue.async {
-            let temperatures = sensorReader.temperatures()
+            let temperatures = sensorReader.temperatures(cpuKey: cpuSensor, gpuKey: gpuSensor)
             let fans = fanReader.fans()
             let sensors = wantsAll ? sensorReader.all() : []
             DispatchQueue.main.async {

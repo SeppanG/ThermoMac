@@ -45,7 +45,16 @@ public final class SensorReader {
         self.appleSilicon = appleSilicon
     }
 
-    public func temperatures() -> Temperatures {
+    /// `cpuKey` e `gpuKey` sono i sensori scelti dall'utente. Se non ce n'è uno scelto,
+    /// o se non dà un valore credibile, vale la scelta automatica: le ventole non restano senza temperatura.
+    public func temperatures(cpuKey: String? = nil, gpuKey: String? = nil) -> Temperatures {
+        let chosen = Temperatures(cpu: cpuKey.flatMap(celsius), gpu: gpuKey.flatMap(celsius))
+        if chosen.cpu != nil, chosen.gpu != nil { return chosen }
+        let automatic = automaticTemperatures()
+        return Temperatures(cpu: chosen.cpu ?? automatic.cpu, gpu: chosen.gpu ?? automatic.gpu)
+    }
+
+    private func automaticTemperatures() -> Temperatures {
         if appleSilicon {
             // Le chiavi cambiano a ogni generazione: si usa la media dei sensori di ogni gruppo.
             return Temperatures(cpu: average(prefixes: ["Tp", "Te"]), gpu: average(prefixes: ["Tg"]))

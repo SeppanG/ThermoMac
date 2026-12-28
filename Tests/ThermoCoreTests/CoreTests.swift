@@ -44,6 +44,18 @@ final class SensorTests: XCTestCase {
         XCTAssertEqual(reader.temperatures().gpu, 65)
     }
 
+    func testChosenSensorsReplaceTheAutomaticOnes() {
+        let smc = SimulatedSMC(cpu: 60, gpu: 50)
+        smc.set("TC0E", 68, type: "sp78")
+        smc.set("TG0P", 45, type: "sp78")
+        let reader = SensorReader(smc: smc, appleSilicon: false)
+        XCTAssertEqual(reader.temperatures(cpuKey: "TC0E"), Temperatures(cpu: 68, gpu: 50))
+        XCTAssertEqual(reader.temperatures(cpuKey: "TC0E", gpuKey: "TG0P"), Temperatures(cpu: 68, gpu: 45))
+        // Sensore scelto spento o inesistente: si torna a quello automatico.
+        smc.set("TC0E", 0, type: "sp78")
+        XCTAssertEqual(reader.temperatures(cpuKey: "TC0E", gpuKey: "ZZZZ"), Temperatures(cpu: 60, gpu: 50))
+    }
+
     func testHottestLooksAtEveryCore() {
         let smc = SimulatedSMC(cpu: 60, gpu: 50)
         smc.set("TC5C", 99, type: "sp78")

@@ -19,7 +19,7 @@ Intel Macs. The app is available in English and Italian.*
     con il mouse e ci sono tre curve pronte (silenziosa, bilanciata, fresca).
     Con due ventole ognuna può avere la sua curva: all'inizio la sinistra segue la CPU e la destra la GPU.
   - *Velocità fissa*, uguale per tutte le ventole.
-- **Elenco di tutti i sensori** di temperatura del Mac.
+- **Elenco di tutti i sensori** di temperatura del Mac, con la possibilità di scegliere quale usare per CPU e GPU.
 - Apertura al login.
 
 La curva segue le salite di temperatura in pochi secondi e le discese lentamente, così le ventole non

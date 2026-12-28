@@ -56,6 +56,9 @@ struct Settings: Equatable {
     private var perFan: [FanProfile] = [FanProfile(source: .cpu), FanProfile(source: .gpu)]
     var fixedPercent = 40.0
     var menuBar = MenuBarItems()
+    /// Le chiavi dei sensori da usare per CPU e GPU. nil = scelta automatica.
+    var cpuSensor: String?
+    var gpuSensor: String?
 
     /// Il profilo usato dalla ventola `index`, di `count`. Con una sola ventola vale sempre quello comune.
     subscript(fan index: Int, of count: Int) -> FanProfile {
@@ -82,6 +85,8 @@ struct Settings: Equatable {
         if let perFan: [FanProfile] = decode(defaults.data(forKey: "fanProfiles")) { settings.perFan = perFan }
         if defaults.object(forKey: "separateFans") != nil { settings.separateFans = defaults.bool(forKey: "separateFans") }
         if let menuBar: MenuBarItems = decode(defaults.data(forKey: "menuBar")) { settings.menuBar = menuBar }
+        settings.cpuSensor = defaults.string(forKey: "cpuSensor")
+        settings.gpuSensor = defaults.string(forKey: "gpuSensor")
         if defaults.object(forKey: "fixedPercent") != nil {
             settings.fixedPercent = min(max(defaults.double(forKey: "fixedPercent"), 0), 100)
         }
@@ -90,6 +95,8 @@ struct Settings: Equatable {
 
     func save(to defaults: UserDefaults) {
         defaults.set(mode.rawValue, forKey: "mode")
+        defaults.set(cpuSensor, forKey: "cpuSensor")
+        defaults.set(gpuSensor, forKey: "gpuSensor")
         defaults.set(separateFans, forKey: "separateFans")
         defaults.set(fixedPercent, forKey: "fixedPercent")
         defaults.set(try? JSONEncoder().encode(shared), forKey: "sharedProfile")
