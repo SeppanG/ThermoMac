@@ -62,6 +62,7 @@ private struct Tile: View {
 
 private struct FansTab: View {
     @ObservedObject var model: AppModel
+    @State private var selectedFan = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -85,20 +86,36 @@ private struct FansTab: View {
     }
 
     @ViewBuilder private var curve: some View {
+        if model.fans.count > 1 {
+            HStack {
+                Toggle(L("Una curva per ogni ventola", "One curve per fan"), isOn: $model.settings.separateFans)
+                Spacer()
+                if model.settings.separateFans {
+                    Picker(L("Ventola", "Fan"), selection: $selectedFan) {
+                        ForEach(Array(model.fans.enumerated()), id: \.offset) { index, fan in
+                            Text(fanName(fan, of: model.fans.count)).tag(index)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                }
+            }
+        }
         HStack {
-            Picker(L("Temperatura", "Temperature"), selection: $model.settings.source) {
+            Picker(L("Segue", "Follows"), selection: profile.source) {
                 ForEach(CurveSource.allCases) { Text($0.title).tag($0) }
             }
             .fixedSize()
             Spacer()
             Menu(L("Curve pronte", "Presets")) {
-                Button(L("Silenziosa", "Quiet")) { model.settings.curve = .quiet }
-                Button(L("Bilanciata", "Balanced")) { model.settings.curve = .balanced }
-                Button(L("Fresca", "Cool")) { model.settings.curve = .cool }
+                Button(L("Silenziosa", "Quiet")) { profile.wrappedValue.curve = .quiet }
+                Button(L("Bilanciata", "Balanced")) { profile.wrappedValue.curve = .balanced }
+                Button(L("Fresca", "Cool")) { profile.wrappedValue.curve = .cool }
             }
             .fixedSize()
         }
-        CurveEditor(curve: $model.settings.curve, position: model.curvePosition)
+        CurveEditor(curve: profile.curve, position: position)
             .frame(minHeight: 220)
         Text(L("Trascina i punti. Doppio clic per aggiungerne uno, clic destro per eliminarlo.",
                "Drag the points. Double-click to add one, right-click to delete it."))
@@ -114,8 +131,21 @@ private struct FansTab: View {
         Text(limits).font(.caption).foregroundStyle(.secondary)
     }
 
+    /// La ventola di cui si vede la curva. Se la curva è comune vale la prima.
+    private var shownFan: Int {
+        model.settings.separateFans && model.fans.indices.contains(selectedFan) ? selectedFan : 0
+    }
+
+    private var profile: Binding<FanProfile> {
+        $model.settings[fan: shownFan, of: model.fans.count]
+    }
+
+    private var position: CurvePoint? {
+        model.curvePositions.indices.contains(shownFan) ? model.curvePositions[shownFan] : nil
+    }
+
     private var limits: String {
-        guard let fan = model.fans.first else { return "" }
+        guard let fan = model.fans.indices.contains(shownFan) ? model.fans[shownFan] : nil else { return "" }
         return L("0% = \(Int(fan.minimum)) rpm, 100% = \(Int(fan.maximum)) rpm. Sopra 97° le ventole vanno sempre al massimo.",
                  "0% = \(Int(fan.minimum)) rpm, 100% = \(Int(fan.maximum)) rpm. Above 97° the fans always run at full speed.")
     }
