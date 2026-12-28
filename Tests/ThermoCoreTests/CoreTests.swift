@@ -27,9 +27,21 @@ final class SensorTests: XCTestCase {
         let smc = SimulatedSMC(cpu: 60, gpu: 0)
         let reader = SensorReader(smc: smc, appleSilicon: false)
         XCTAssertEqual(reader.temperatures(), Temperatures(cpu: 60, gpu: nil))
-        // Con la scheda dedicata spenta si usa la GPU integrata.
+        // Senza scheda dedicata si usa la GPU integrata.
         smc.set("TCGC", 48, type: "sp78")
         XCTAssertEqual(reader.temperatures().gpu, 48)
+    }
+
+    /// Valori misurati su un MacBookPro16,1 con la CPU sotto carico.
+    func testIdleDedicatedGPUDoesNotHideTheHeat() {
+        let smc = SimulatedSMC(cpu: 79, gpu: 35)
+        smc.set("TG0P", 55.4, type: "flt ")
+        smc.set("TCGC", 66, type: "sp78")
+        let reader = SensorReader(smc: smc, appleSilicon: false)
+        XCTAssertEqual(reader.temperatures().gpu!, 55.4, accuracy: 0.01)
+        // La scheda si attiva: il sensore interno torna vero ed è il più caldo.
+        smc.set("TGDD", 65, type: "sp78")
+        XCTAssertEqual(reader.temperatures().gpu, 65)
     }
 
     func testHottestLooksAtEveryCore() {
