@@ -24,6 +24,7 @@ jobs:
           LABEL=io.github.seppang.thermomac.helper
           sudo installer -pkg dist/*.pkg -target /
           sudo launchctl print "system/$LABEL" | grep "state = running"
+          cmp LICENSE $APP/Contents/Resources/LICENSE
           stat -f "%Su:%Sg %Lp %N" "/Library/PrivilegedHelperTools/$LABEL" "/Library/LaunchDaemons/$LABEL.plist"
           $APP/Contents/MacOS/ThermoMac --probe | tee probe.txt || true   # le macchine virtuali non hanno sensori
           grep -E "(Fan service|Servizio ventole): ok" probe.txt

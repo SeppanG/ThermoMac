@@ -19,6 +19,8 @@ lipo -create "${BINS[@]/%//ThermoMac}" -output "$APP/Contents/MacOS/ThermoMac"
 lipo -create "${BINS[@]/%//ThermoMacHelper}" -output build/ThermoMacHelper
 
 iconutil -c icns Resources/ThermoMac.iconset -o "$APP/Contents/Resources/ThermoMac.icns"
+# La licenza MIT chiede di accompagnare ogni copia del programma.
+install -m 644 LICENSE "$APP/Contents/Resources/LICENSE"
 install -m 755 packaging/uninstall.sh "$APP/Contents/Resources/uninstall.sh"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
