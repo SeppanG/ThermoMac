@@ -4,7 +4,6 @@
 
 - You can choose which sensor to use for the CPU and GPU temperature.
 - New About tab with author, version, license and release notes.
-- New icon.
 - Fixed: with the dedicated graphics card idle, the GPU stayed on a false value (35° on the 16" MacBook Pro 2019) and the fan following it did not react. This fix was already in 1.0.0 build 9.
 
 ## 1.0.0

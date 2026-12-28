@@ -10,12 +10,7 @@
  <circle r="52" fill="#fff"/><circle r="22" fill="#1F6FB0"/>
 </g>
 <g>
- <path d="M718 390 a52 52 0 0 1 104 0 V600 a92 92 0 1 1 -104 0 Z" fill="#fff" stroke="#1B4F9C" stroke-width="22"/>
- <path d="M752 480 a18 18 0 0 1 36 0 V622 a58 58 0 1 1 -36 0 Z" fill="url(#hot)"/>
-</g>
-<g transform="translate(818 206)">
-<circle r="86" fill="#14235A" stroke="#fff" stroke-width="12"/>
-<path d="M-8 -58 C-3 -18 6 -9 46 -4 C6 1 -3 10 -8 50 C-13 10 -22 1 -62 -4 C-22 -9 -13 -18 -8 -58 Z" fill="#FFD04A"/>
-<path d="M36 -58 C38 -43 42 -39 57 -37 C42 -35 38 -31 36 -16 C34 -31 30 -35 15 -37 C30 -39 34 -43 36 -58 Z" fill="#fff"/>
+ <path d="M718 280 a52 52 0 0 1 104 0 V600 a92 92 0 1 1 -104 0 Z" fill="#fff" stroke="#1B4F9C" stroke-width="22"/>
+ <path d="M752 400 a18 18 0 0 1 36 0 V622 a58 58 0 1 1 -36 0 Z" fill="url(#hot)"/>
 </g>
 </svg>
