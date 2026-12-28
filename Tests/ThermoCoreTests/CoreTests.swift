@@ -109,19 +109,39 @@ final class FanControllerTests: XCTestCase {
     func testSetsSpeedWithinLimits() {
         let smc = SimulatedSMC()
         let fans = controller(smc)
-        XCTAssertNil(fans.request(percent: 50))
+        XCTAssertNil(fans.request(percents: [50, 50]))
         XCTAssertEqual(smc.number("F0Md"), 1)
         XCTAssertEqual(smc.number("F1Tg"), 3700)
-        XCTAssertNil(fans.request(percent: 900))
+        XCTAssertNil(fans.request(percents: [900, 900]))
         XCTAssertEqual(smc.number("F0Tg"), 5600)
-        XCTAssertNil(fans.request(percent: -5))
+        XCTAssertNil(fans.request(percents: [-5, -5]))
         XCTAssertEqual(smc.number("F0Tg"), 1800)
+    }
+
+    func testEachFanHasItsOwnSpeed() {
+        let smc = SimulatedSMC()
+        let fans = controller(smc)
+        XCTAssertNil(fans.request(percents: [0, 100]))
+        XCTAssertEqual(smc.number("F0Tg"), 1800)
+        XCTAssertEqual(smc.number("F1Tg"), 5600)
+        // In emergenza vanno al massimo tutte e due, anche se scotta solo la GPU.
+        smc.set("TGDD", 98, type: "sp78")
+        fans.update()
+        XCTAssertEqual(smc.number("F0Tg"), 5600)
+    }
+
+    func testWrongNumberOfSpeedsReleasesTheFans() {
+        let smc = SimulatedSMC()
+        let fans = controller(smc)
+        _ = fans.request(percents: [50, 50])
+        XCTAssertEqual(fans.request(percents: [50]), .noFans)
+        XCTAssertEqual(smc.number("F0Md"), 0)
     }
 
     func testReleaseGivesFansBack() {
         let smc = SimulatedSMC()
         let fans = controller(smc)
-        _ = fans.request(percent: 50)
+        _ = fans.request(percents: [50, 50])
         XCTAssertTrue(FileManager.default.fileExists(atPath: marker.path))
         XCTAssertNil(fans.release())
         XCTAssertEqual(smc.number("F0Md"), 0)
@@ -133,7 +153,7 @@ final class FanControllerTests: XCTestCase {
     func testReleasesWhenTheAppGoesSilent() {
         let smc = SimulatedSMC()
         let fans = controller(smc)
-        _ = fans.request(percent: 50)
+        _ = fans.request(percents: [50, 50])
         time = 9
         fans.update()
         XCTAssertTrue(fans.isControlling)
@@ -146,7 +166,7 @@ final class FanControllerTests: XCTestCase {
     func testFullSpeedWhenTooHotUntilItCoolsDown() {
         let smc = SimulatedSMC()
         let fans = controller(smc)
-        _ = fans.request(percent: 0)
+        _ = fans.request(percents: [0, 0])
         XCTAssertEqual(smc.number("F0Tg"), 1800)
         smc.set("TCXC", 98, type: "sp78")
         fans.update()
@@ -162,7 +182,7 @@ final class FanControllerTests: XCTestCase {
     func testReleasesWithoutTemperatures() {
         let smc = SimulatedSMC()
         let fans = controller(smc)
-        _ = fans.request(percent: 20)
+        _ = fans.request(percents: [20, 20])
         smc.set("TCXC", 0, type: "sp78")
         smc.set("TGDD", 0, type: "sp78")
         XCTAssertEqual(fans.update(), .noTemperature)
@@ -171,7 +191,7 @@ final class FanControllerTests: XCTestCase {
 
     func testRecoversAfterACrash() {
         let smc = SimulatedSMC()
-        _ = controller(smc).request(percent: 20)
+        _ = controller(smc).request(percents: [20, 20])
         let restarted = controller(smc)
         XCTAssertTrue(restarted.isControlling)
         restarted.release()
@@ -181,7 +201,7 @@ final class FanControllerTests: XCTestCase {
     func testKeepsTryingWhenReleaseFails() {
         let smc = SimulatedSMC()
         let fans = controller(smc)
-        _ = fans.request(percent: 20)
+        _ = fans.request(percents: [20, 20])
         smc.refusesWrites = true
         XCTAssertEqual(fans.release(), .writeFailed)
         XCTAssertTrue(fans.isControlling)
@@ -197,7 +217,7 @@ final class FanControllerTests: XCTestCase {
         smc.values["F1Md"] = nil
         smc.set("FS! ", 0, type: "ui16")
         let fans = controller(smc)
-        XCTAssertNil(fans.request(percent: 50))
+        XCTAssertNil(fans.request(percents: [50, 50]))
         XCTAssertEqual(smc.number("FS! "), 3)
         fans.release()
         XCTAssertEqual(smc.number("FS! "), 0)
@@ -206,10 +226,10 @@ final class FanControllerTests: XCTestCase {
     func testNeverWritesWithoutReliableLimitsOrOnAppleSilicon() {
         let broken = SimulatedSMC()
         broken.set("F1Mx", 0, type: "flt ")
-        XCTAssertEqual(controller(broken).request(percent: 50), .noFans)
+        XCTAssertEqual(controller(broken).request(percents: [50, 50]), .noFans)
         XCTAssertEqual(broken.writes, [])
         let silicon = SimulatedSMC()
-        XCTAssertEqual(controller(silicon, appleSilicon: true).request(percent: 50), .unsupported)
+        XCTAssertEqual(controller(silicon, appleSilicon: true).request(percents: [50, 50]), .unsupported)
         XCTAssertEqual(silicon.writes, [])
     }
 }

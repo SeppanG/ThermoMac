@@ -3,7 +3,7 @@ import SystemConfiguration
 import ThermoCore
 
 // Servizio di sistema di ThermoMac: gira come root perché solo root può scrivere nell'SMC.
-// Accetta un'unica richiesta, "ventole a questa percentuale"; le protezioni sono in FanController.
+// Accetta un'unica richiesta, "ventole a queste percentuali"; le protezioni sono in FanController.
 
 final class HelperService: NSObject, NSXPCListenerDelegate {
     private let controller: FanController
@@ -34,10 +34,10 @@ final class HelperService: NSObject, NSXPCListenerDelegate {
         return true
     }
 
-    func setFans(percent: Double, from connection: NSXPCConnection?) -> FanError? {
+    func setFans(percents: [Double], from connection: NSXPCConnection?) -> FanError? {
         guard let connection else { return nil }
         owner = connection
-        let error = controller.request(percent: percent)
+        let error = controller.request(percents: percents)
         keepWatching()
         return error
     }
@@ -90,8 +90,8 @@ final class Session: NSObject, HelperProtocol {
 
     func protocolVersion(reply: @escaping (Int) -> Void) { reply(Helper.protocolVersion) }
 
-    func setFans(percent: Double, reply: @escaping (String?) -> Void) {
-        DispatchQueue.main.async { reply(self.service.setFans(percent: percent, from: self.connection)?.rawValue) }
+    func setFans(percents: [Double], reply: @escaping (String?) -> Void) {
+        DispatchQueue.main.async { reply(self.service.setFans(percents: percents, from: self.connection)?.rawValue) }
     }
 
     func releaseFans(reply: @escaping (String?) -> Void) {

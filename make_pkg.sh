@@ -18,6 +18,9 @@ export COPYFILE_DISABLE=1
 # Installa sempre in /Applications, anche se esiste un'altra copia dell'app altrove.
 pkgbuild --analyze --root "$ROOT" build/components.plist
 plutil -replace 0.BundleIsRelocatable -bool NO build/components.plist
+# Installa sempre l'app del pacchetto: altrimenti macOS salterebbe in silenzio l'app, ma non il servizio,
+# quando sul Mac c'è una build con un numero più alto.
+plutil -replace 0.BundleIsVersionChecked -bool NO build/components.plist
 
 PKG="dist/ThermoMac-$VERSION-b$BUILD.pkg"
 pkgbuild --root "$ROOT" \

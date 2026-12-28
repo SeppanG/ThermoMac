@@ -17,7 +17,8 @@ Intel Macs. The app is available in English and Italian.*
   - *Automatico*: decide macOS. È l'impostazione iniziale.
   - *Curva*: la velocità segue la temperatura di CPU, GPU o della più calda delle due. I punti si trascinano
     con il mouse e ci sono tre curve pronte (silenziosa, bilanciata, fresca).
-  - *Velocità fissa*.
+    Con due ventole ognuna può avere la sua curva: all'inizio la sinistra segue la CPU e la destra la GPU.
+  - *Velocità fissa*, uguale per tutte le ventole.
 - **Elenco di tutti i sensori** di temperatura del Mac.
 - Apertura al login.
 
@@ -30,6 +31,8 @@ cambiano velocità di continuo.
 |---|---|---|
 | Intel, macOS 13 o successivo | sì | sì |
 | Apple Silicon, macOS 13 o successivo | sì, valori medi | no |
+
+Provata su MacBook Pro 16" 2019 (MacBookPro16,1) con macOS 26.
 
 Su Apple Silicon il comando delle ventole funziona in modo diverso e non è ancora stato scritto né provato.
 Se un sensore manca o sembra sbagliato, apri una segnalazione con il risultato di:
