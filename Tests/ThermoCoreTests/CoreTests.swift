@@ -257,3 +257,13 @@ final class FanControllerTests: XCTestCase {
         XCTAssertEqual(silicon.writes, [])
     }
 }
+
+final class ChangelogTests: XCTestCase {
+    func testParsesReleases() {
+        let text = "# Novità\n\n- fuori posto\n\n## 1.1.0\n\n- Uno\n- Due\n\n## 1.0.0\n- Tre\n"
+        XCTAssertEqual(Release.parse(text), [
+            Release(version: "1.1.0", changes: ["Uno", "Due"]),
+            Release(version: "1.0.0", changes: ["Tre"]),
+        ])
+    }
+}

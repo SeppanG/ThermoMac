@@ -80,6 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
         menu.addItem(.separator())
         addAction(L("Apri ThermoMac…", "Open ThermoMac…"), #selector(showWindow))
+        addAction(L("Informazioni su ThermoMac…", "About ThermoMac…"), #selector(showAbout))
         addAction(L("Esci", "Quit"), #selector(quit), key: "q")
     }
 
@@ -124,6 +125,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         model.checkHelper()
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func showAbout() {
+        model.tab = .about
+        showWindow()
     }
 
     func windowWillClose(_ notification: Notification) { model.windowIsOpen = false }

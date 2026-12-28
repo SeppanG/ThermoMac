@@ -21,6 +21,7 @@ Intel Macs. The app is available in English and Italian.*
   - *Velocità fissa*, uguale per tutte le ventole.
 - **Elenco di tutti i sensori** di temperatura del Mac, con la possibilità di scegliere quale usare per CPU e GPU.
 - Apertura al login.
+- Scheda **Informazioni** con autore, versione e [novità](CHANGELOG.md).
 
 La curva segue le salite di temperatura in pochi secondi e le discese lentamente, così le ventole non
 cambiano velocità di continuo.
