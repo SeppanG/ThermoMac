@@ -25,7 +25,7 @@ for BIN in "$APP/Contents/MacOS/ThermoMac" build/ThermoMacHelper; do
 done
 
 iconutil -c icns Resources/ThermoMac.iconset -o "$APP/Contents/Resources/ThermoMac.icns"
-install -m 644 Resources/Badge.png "$APP/Contents/Resources/Badge.png"
+install -m 644 Resources/LogoSeppanG.png Resources/SimboloClaude.png "$APP/Contents/Resources/"
 # La licenza MIT chiede di accompagnare ogni copia del programma.
 install -m 644 LICENSE "$APP/Contents/Resources/LICENSE"
 # La scheda Informazioni mostra le novità: la versione che si compila deve esserci.
