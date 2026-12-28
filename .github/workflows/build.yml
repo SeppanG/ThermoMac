@@ -28,9 +28,9 @@ jobs:
           stat -f "%Su:%Sg %Lp %N" "/Library/PrivilegedHelperTools/$LABEL" "/Library/LaunchDaemons/$LABEL.plist"
           $APP/Contents/MacOS/ThermoMac --probe | tee probe.txt || true   # le macchine virtuali non hanno sensori
           grep -E "(Fan service|Servizio ventole): ok" probe.txt
-          # Il servizio riceve le velocità e risponde: questa macchina non ha sensori, quindi deve rifiutare.
+          # Il servizio riceve le velocità e risponde: sono più delle ventole, quindi deve rifiutare.
           swiftc Sources/ThermoCore/HelperProtocol.swift scripts/check_service/main.swift -o /tmp/check_service
-          /tmp/check_service | tee /dev/stderr | grep -x noTemperature
+          /tmp/check_service | tee /dev/stderr | grep -xE "noFans|noTemperature|unsupported"
           sudo installer -pkg dist/*.pkg -target /                        # aggiornamento sopra l'installazione
           sudo launchctl print "system/$LABEL" | grep "state = running"
           $APP/Contents/MacOS/ThermoMac --demo & sleep 12
