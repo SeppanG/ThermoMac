@@ -32,6 +32,8 @@ cambiano velocità di continuo.
 | Intel, macOS 13 o successivo | sì | sì |
 | Apple Silicon, macOS 13 o successivo | sì, valori medi | no |
 
+Provata su MacBook Pro 16" 2019 (MacBookPro16,1) con macOS 26.
+
 Su Apple Silicon il comando delle ventole funziona in modo diverso e non è ancora stato scritto né provato.
 Se un sensore manca o sembra sbagliato, apri una segnalazione con il risultato di:
 
