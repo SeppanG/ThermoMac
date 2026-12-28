@@ -30,7 +30,8 @@ struct AboutTab: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("ThermoMac").font(.title2.bold())
                         Text(L("Versione ", "Version ") + AppInfo.version).textSelection(.enabled)
-                        Text(L("Creata da \(AppInfo.author). Licenza MIT.", "Created by \(AppInfo.author). MIT license."))
+                        Text(L("© 2026 \(AppInfo.author), licenza MIT. Creata con Claude.",
+                               "© 2026 \(AppInfo.author), MIT license. Made with Claude."))
                             .foregroundStyle(.secondary)
                         Link(L("Codice sorgente su GitHub", "Source code on GitHub"), destination: AppInfo.repository)
                     }

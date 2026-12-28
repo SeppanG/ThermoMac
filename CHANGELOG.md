@@ -4,6 +4,7 @@
 
 - Puoi scegliere da quale sensore prendere la temperatura della CPU e della GPU.
 - Nuova scheda Informazioni con autore, versione, licenza e novità.
+- Nuova icona.
 - Corretto: con la scheda grafica dedicata a riposo la GPU restava ferma su un valore falso (35° su MacBook Pro 16" 2019) e la ventola che la segue non reagiva. Correzione già presente nella 1.0.0 build 9.
 
 ## 1.0.0

@@ -50,7 +50,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>${BUILD}</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
-  <key>NSHumanReadableCopyright</key><string>ThermoMac, licenza MIT</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 SeppanG, licenza MIT</string>
 </dict></plist>
 PLIST
 
