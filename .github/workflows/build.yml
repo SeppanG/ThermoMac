@@ -1,0 +1,43 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # il numero di build è il conteggio dei commit
+      - name: Test
+        run: swift test
+      - name: Pacchetto
+        run: ./make_pkg.sh
+      - name: Installazione, servizio e disinstallazione
+        run: |
+          APP=/Applications/ThermoMac.app
+          LABEL=io.github.seppang.thermomac.helper
+          sudo installer -pkg dist/*.pkg -target /
+          sudo launchctl print "system/$LABEL" | grep "state = running"
+          stat -f "%Su:%Sg %Lp %N" "/Library/PrivilegedHelperTools/$LABEL" "/Library/LaunchDaemons/$LABEL.plist"
+          $APP/Contents/MacOS/ThermoMac --probe | tee probe.txt || true   # le macchine virtuali non hanno sensori
+          grep -E "(Fan service|Servizio ventole): ok" probe.txt
+          sudo installer -pkg dist/*.pkg -target /                        # aggiornamento sopra l'installazione
+          sudo launchctl print "system/$LABEL" | grep "state = running"
+          $APP/Contents/MacOS/ThermoMac --demo & sleep 12
+          screencapture -x demo.png || true
+          kill -0 $!
+          sudo $APP/Contents/Resources/uninstall.sh
+          test ! -e $APP && ! sudo launchctl print "system/$LABEL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ThermoMac
+          path: |
+            dist/*.pkg
+            demo.png

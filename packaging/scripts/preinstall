@@ -1,0 +1,5 @@
+#!/bin/bash
+# Aggiornamento: chiude l'app e ferma il servizio, che restituisce le ventole a macOS.
+pkill -x ThermoMac
+launchctl bootout system/io.github.seppang.thermomac.helper 2>/dev/null
+exit 0

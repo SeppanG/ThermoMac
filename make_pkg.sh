@@ -1,0 +1,31 @@
+#!/bin/bash
+# Crea dist/ThermoMac-<versione>-b<build>.pkg, che installa l'app e il servizio per le ventole.
+set -euo pipefail
+cd "$(dirname "$0")"
+VERSION="$(cat VERSION)"
+BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
+LABEL="io.github.seppang.thermomac.helper"
+./build.sh
+
+ROOT="build/pkgroot"
+rm -rf dist && mkdir -p dist "$ROOT/Applications" "$ROOT/Library/PrivilegedHelperTools" "$ROOT/Library/LaunchDaemons"
+cp -R build/ThermoMac.app "$ROOT/Applications/"
+install -m 755 build/ThermoMacHelper "$ROOT/Library/PrivilegedHelperTools/$LABEL"
+install -m 644 "packaging/$LABEL.plist" "$ROOT/Library/LaunchDaemons/$LABEL.plist"
+xattr -cr "$ROOT"          # niente file "._" nel pacchetto
+export COPYFILE_DISABLE=1
+
+# Installa sempre in /Applications, anche se esiste un'altra copia dell'app altrove.
+pkgbuild --analyze --root "$ROOT" build/components.plist
+plutil -replace 0.BundleIsRelocatable -bool NO build/components.plist
+
+PKG="dist/ThermoMac-$VERSION-b$BUILD.pkg"
+pkgbuild --root "$ROOT" \
+  --component-plist build/components.plist \
+  --scripts packaging/scripts \
+  --ownership recommended \
+  --identifier io.github.seppang.thermomac.pkg \
+  --version "$VERSION.$BUILD" \
+  --install-location / \
+  "$PKG"
+echo "Pacchetto: $(pwd)/$PKG"
