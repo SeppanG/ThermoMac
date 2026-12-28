@@ -93,4 +93,6 @@ Per vedere l'app con dati finti, senza toccare le ventole:
 
 ## Licenza
 
-MIT, vedi [LICENSE](LICENSE).
+MIT, vedi [LICENSE](LICENSE). Creata da SeppanG con Claude.
+
+ThermoMac non è affiliata ad Anthropic. Claude e il suo simbolo sono marchi di Anthropic e non sono coperti dalla licenza MIT.
