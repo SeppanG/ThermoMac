@@ -21,10 +21,10 @@ struct MainView: View {
                     .padding(10)
                     .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
             }
-            TabView {
-                FansTab(model: model).tabItem { Text(L("Ventole", "Fans")) }
-                SensorsTab(sensors: model.sensors).tabItem { Text(L("Sensori", "Sensors")) }
-                SettingsTab(model: model).tabItem { Text(L("Impostazioni", "Settings")) }
+            TabView(selection: .constant(ProcessInfo.processInfo.environment["TAB"] ?? "f")) {
+                FansTab(model: model).tabItem { Text(L("Ventole", "Fans")) }.tag("f")
+                SensorsTab(sensors: model.sensors).tabItem { Text(L("Sensori", "Sensors")) }.tag("s")
+                SettingsTab(model: model).tabItem { Text(L("Impostazioni", "Settings")) }.tag("i")
             }
         }
         .padding(16)
