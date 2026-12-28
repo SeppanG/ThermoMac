@@ -115,6 +115,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             window.contentViewController = NSHostingController(rootView: MainView(model: model))
             window.isReleasedWhenClosed = false
             window.delegate = self
+            // La vista ha appena ridimensionato la finestra: va centrata dopo aver fissato la misura.
+            window.setContentSize(NSSize(width: 600, height: 600))
             window.center()
             self.window = window
         }
