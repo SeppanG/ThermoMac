@@ -29,6 +29,8 @@ final class AppModel: ObservableObject {
         }
     }
 
+    @Published var tab: MainTab = ProcessInfo.processInfo.environment["TAB"] == "i" ? .settings : .about
+
     /// Aggiorna la barra dei menu.
     var onChange: (() -> Void)?
     /// L'elenco completo dei sensori si legge solo quando la finestra è aperta.

@@ -21,6 +21,11 @@ lipo -create "${BINS[@]/%//ThermoMacHelper}" -output build/ThermoMacHelper
 iconutil -c icns Resources/ThermoMac.iconset -o "$APP/Contents/Resources/ThermoMac.icns"
 # La licenza MIT chiede di accompagnare ogni copia del programma.
 install -m 644 LICENSE "$APP/Contents/Resources/LICENSE"
+# La scheda Informazioni mostra le novità: la versione che si compila deve esserci.
+for FILE in CHANGELOG.md CHANGELOG.en.md; do
+  grep -qxF "## $VERSION" "$FILE" || { echo "Manca la versione $VERSION in $FILE"; exit 1; }
+  install -m 644 "$FILE" "$APP/Contents/Resources/$FILE"
+done
 install -m 755 packaging/uninstall.sh "$APP/Contents/Resources/uninstall.sh"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

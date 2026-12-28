@@ -2,6 +2,8 @@ import ServiceManagement
 import SwiftUI
 import ThermoCore
 
+enum MainTab { case fans, sensors, settings, about }
+
 struct MainView: View {
     @ObservedObject var model: AppModel
 
@@ -21,10 +23,11 @@ struct MainView: View {
                     .padding(10)
                     .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
             }
-            TabView(selection: .constant(ProcessInfo.processInfo.environment["TAB"] ?? "f")) {
-                FansTab(model: model).tabItem { Text(L("Ventole", "Fans")) }.tag("f")
-                SensorsTab(sensors: model.sensors).tabItem { Text(L("Sensori", "Sensors")) }.tag("s")
-                SettingsTab(model: model).tabItem { Text(L("Impostazioni", "Settings")) }.tag("i")
+            TabView(selection: $model.tab) {
+                FansTab(model: model).tabItem { Text(L("Ventole", "Fans")) }.tag(MainTab.fans)
+                SensorsTab(sensors: model.sensors).tabItem { Text(L("Sensori", "Sensors")) }.tag(MainTab.sensors)
+                SettingsTab(model: model).tabItem { Text(L("Impostazioni", "Settings")) }.tag(MainTab.settings)
+                AboutTab().tabItem { Text(L("Informazioni", "About")) }.tag(MainTab.about)
             }
         }
         .padding(16)

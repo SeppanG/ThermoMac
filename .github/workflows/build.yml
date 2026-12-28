@@ -8,9 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          swift build
-          for T in i; do
-            TAB=$T .build/debug/ThermoMac --demo -AppleLanguages "(it)" & P=$!
+          ./build.sh
+          for T in i a; do
+            TAB=$T build/ThermoMac.app/Contents/MacOS/ThermoMac --demo -AppleLanguages "(it)" & P=$!
             sleep 9; screencapture -x $T.png; kill $P
             sips -Z 1400 -s format jpeg -s formatOptions 70 $T.png --out $T.jpg >/dev/null
             echo "BEGIN$T"; base64 -b 1000 -i $T.jpg; echo "END$T"
