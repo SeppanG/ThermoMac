@@ -7,11 +7,36 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          swift build
-          for T in f; do
-            TAB=$T .build/debug/ThermoMac --demo -AppleLanguages "(it)" & P=$!
-            sleep 9; screencapture -x $T.png; kill $P
-            sips -Z 1400 -s format jpeg -s formatOptions 70 $T.png --out $T.jpg >/dev/null
-            echo "BEGIN$T"; base64 -b 1000 -i $T.jpg; echo "END$T"
-          done
+        with:
+          fetch-depth: 0   # il numero di build è il conteggio dei commit
+      - name: Test
+        run: swift test
+      - name: Pacchetto
+        run: ./make_pkg.sh
+      - name: Installazione, servizio e disinstallazione
+        run: |
+          APP=/Applications/ThermoMac.app
+          LABEL=io.github.seppang.thermomac.helper
+          sudo installer -pkg dist/*.pkg -target /
+          sudo launchctl print "system/$LABEL" | grep "state = running"
+          cmp LICENSE $APP/Contents/Resources/LICENSE
+          stat -f "%Su:%Sg %Lp %N" "/Library/PrivilegedHelperTools/$LABEL" "/Library/LaunchDaemons/$LABEL.plist"
+          $APP/Contents/MacOS/ThermoMac --probe | tee probe.txt || true   # le macchine virtuali non hanno sensori
+          grep -E "(Fan service|Servizio ventole): ok" probe.txt
+          # Il servizio riceve le velocità e risponde: questa macchina è Apple Silicon, quindi deve rifiutare.
+          swiftc Sources/ThermoCore/HelperProtocol.swift scripts/check_service/main.swift -o /tmp/check_service
+          /tmp/check_service | tee /dev/stderr | grep -x unsupported
+          sudo installer -pkg dist/*.pkg -target /                        # aggiornamento sopra l'installazione
+          sudo launchctl print "system/$LABEL" | grep "state = running"
+          $APP/Contents/MacOS/ThermoMac --demo & sleep 12
+          screencapture -x demo.png || true
+          kill -0 $!
+          sudo $APP/Contents/Resources/uninstall.sh
+          test ! -e $APP && ! sudo launchctl print "system/$LABEL"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ThermoMac
+          path: |
+            dist/*.pkg
+            demo.png

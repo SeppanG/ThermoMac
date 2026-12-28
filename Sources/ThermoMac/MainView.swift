@@ -168,6 +168,28 @@ private struct SensorsTab: View {
     }
 }
 
+private struct SensorPicker: View {
+    let title: String
+    let sensors: [Sensor]
+    @Binding var selection: String?
+
+    var body: some View {
+        Picker(title, selection: $selection) {
+            Text(L("Automatico", "Automatic")).tag(String?.none)
+            Divider()
+            ForEach(keys, id: \.self) { key in
+                Text(SensorNames.name(of: key).map { "\($0) (\(key))" } ?? key).tag(String?.some(key))
+            }
+        }
+    }
+
+    /// Prima i sensori con un nome. Quello scelto c'è sempre, anche se in questo momento non risponde.
+    private var keys: [String] {
+        let all = Set(sensors.map(\.key)).union(selection.map { [$0] } ?? []).sorted()
+        return all.filter { SensorNames.name(of: $0) != nil } + all.filter { SensorNames.name(of: $0) == nil }
+    }
+}
+
 private struct SettingsTab: View {
     @ObservedObject var model: AppModel
     @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
@@ -179,6 +201,18 @@ private struct SettingsTab: View {
                 Toggle(L("Temperatura CPU", "CPU temperature"), isOn: $model.settings.menuBar.cpu)
                 Toggle(L("Temperatura GPU", "GPU temperature"), isOn: $model.settings.menuBar.gpu)
                 Toggle(L("Velocità ventole", "Fan speed"), isOn: $model.settings.menuBar.fan)
+            }
+            Section {
+                SensorPicker(title: L("Temperatura CPU da", "CPU temperature from"),
+                             sensors: model.sensors, selection: $model.settings.cpuSensor)
+                SensorPicker(title: L("Temperatura GPU da", "GPU temperature from"),
+                             sensors: model.sensors, selection: $model.settings.gpuSensor)
+            } header: {
+                Text(L("Sensori", "Sensors"))
+            } footer: {
+                Text(L("Vale per la barra dei menu e per le curve. Se il sensore scelto non risponde si usa quello automatico.",
+                       "Used by the menu bar and the curves. If the chosen sensor does not respond, the automatic one is used."))
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 Toggle(L("Apri al login", "Open at login"), isOn: Binding(get: { opensAtLogin }, set: setLogin))

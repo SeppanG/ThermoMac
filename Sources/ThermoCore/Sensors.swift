@@ -25,10 +25,14 @@ public final class SensorReader {
     static let plausible = 5.0..<125.0
 
     static let intelCPU = ["TCXC", "TCXc", "TC0E", "TC0F", "TC0D", "TC0C", "TC1C", "TC0P"]
-    /// Prima la scheda grafica dedicata, poi quella integrata nel processore.
-    static let intelGPU = ["TGDD", "TG0D", "TG1D", "TG0P", "TCGC", "TCGc"]
+    /// La scheda grafica dedicata: si usa il valore più alto. A scheda inattiva i sensori interni
+    /// (TGDD) restano fermi su un valore finto, 35,0° sul MacBookPro16,1, mentre quello vicino (TG0P)
+    /// continua a misurare; a scheda attiva quelli interni sono i più caldi.
+    static let intelDedicatedGPU = ["TGDD", "TG0D", "TG1D", "TG0P"]
+    /// La grafica integrata nel processore, per i Mac senza scheda dedicata.
+    static let intelIntegratedGPU = ["TCGC", "TCGc"]
     /// Tutto quello che può scottare: usato per la protezione, che guarda il valore più alto.
-    static let intelHot = intelCPU + intelGPU + (0...9).flatMap { ["TC\($0)C", "TC\($0)c"] }
+    static let intelHot = intelCPU + intelDedicatedGPU + intelIntegratedGPU + (0...9).flatMap { ["TC\($0)C", "TC\($0)c"] }
 
     private let smc: SMCAccess
     private let appleSilicon: Bool
@@ -41,12 +45,21 @@ public final class SensorReader {
         self.appleSilicon = appleSilicon
     }
 
-    public func temperatures() -> Temperatures {
+    /// `cpuKey` e `gpuKey` sono i sensori scelti dall'utente. Se non ce n'è uno scelto,
+    /// o se non dà un valore credibile, vale la scelta automatica: le ventole non restano senza temperatura.
+    public func temperatures(cpuKey: String? = nil, gpuKey: String? = nil) -> Temperatures {
+        let chosen = Temperatures(cpu: cpuKey.flatMap(celsius), gpu: gpuKey.flatMap(celsius))
+        if chosen.cpu != nil, chosen.gpu != nil { return chosen }
+        let automatic = automaticTemperatures()
+        return Temperatures(cpu: chosen.cpu ?? automatic.cpu, gpu: chosen.gpu ?? automatic.gpu)
+    }
+
+    private func automaticTemperatures() -> Temperatures {
         if appleSilicon {
             // Le chiavi cambiano a ogni generazione: si usa la media dei sensori di ogni gruppo.
             return Temperatures(cpu: average(prefixes: ["Tp", "Te"]), gpu: average(prefixes: ["Tg"]))
         }
-        return Temperatures(cpu: first(of: Self.intelCPU), gpu: first(of: Self.intelGPU))
+        return Temperatures(cpu: first(of: Self.intelCPU), gpu: intelGPU())
     }
 
     /// La temperatura più alta tra i sensori di CPU e GPU (solo Intel).
@@ -62,6 +75,10 @@ public final class SensorReader {
     private func celsius(_ key: String) -> Double? {
         guard let value = smc.number(key), Self.plausible.contains(value) else { return nil }
         return value
+    }
+
+    private func intelGPU() -> Double? {
+        Self.intelDedicatedGPU.compactMap(celsius).max() ?? first(of: Self.intelIntegratedGPU)
     }
 
     private func first(of keys: [String]) -> Double? {
