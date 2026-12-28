@@ -61,7 +61,7 @@ Il software è fornito senza garanzie: tenere le ventole troppo lente scalda il 
 
 ## Installazione
 
-1. Apri `ThermoMac-<versione>.pkg`. Il pacchetto non è autenticato da Apple, quindi la prima volta macOS lo
+1. Scarica `ThermoMac-<versione>.pkg` dalla pagina [Releases](https://github.com/SeppanG/ThermoMac/releases) e aprilo. Il pacchetto non è autenticato da Apple, quindi la prima volta macOS lo
    blocca: vai in **Impostazioni di Sistema › Privacy e sicurezza** e premi **Apri comunque**.
 2. Chiudi Macs Fan Control, se lo usi.
 3. Apri **ThermoMac** da Applicazioni: le temperature compaiono nella barra dei menu.
