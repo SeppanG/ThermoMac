@@ -18,6 +18,12 @@ done
 lipo -create "${BINS[@]/%//ThermoMac}" -output "$APP/Contents/MacOS/ThermoMac"
 lipo -create "${BINS[@]/%//ThermoMacHelper}" -output build/ThermoMacHelper
 
+# Privacy: le informazioni di debug contengono i percorsi del Mac che compila, con il nome dell'utente.
+for BIN in "$APP/Contents/MacOS/ThermoMac" build/ThermoMacHelper; do
+  /usr/bin/strip -S "$BIN"
+  if LC_ALL=C grep -qaF "$HOME" "$BIN"; then echo "$BIN contiene percorsi personali ($HOME)"; exit 1; fi
+done
+
 iconutil -c icns Resources/ThermoMac.iconset -o "$APP/Contents/Resources/ThermoMac.icns"
 # La licenza MIT chiede di accompagnare ogni copia del programma.
 install -m 644 LICENSE "$APP/Contents/Resources/LICENSE"

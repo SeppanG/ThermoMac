@@ -30,5 +30,10 @@ pkgbuild --root "$ROOT" \
   --identifier io.github.seppang.thermomac.pkg \
   --version "$VERSION.$BUILD" \
   --install-location / \
-  "$PKG"
+  build/con-utente.pkg
+
+# Privacy: pkgbuild scrive nell'indice il nome dell'utente che compila. L'archivio si ricrea senza.
+mkdir build/flat
+(cd build/flat && xar -xf ../con-utente.pkg && xar --distribution --compression none -cf "../../$PKG" *)
+if xar --dump-toc=- -f "$PKG" | grep -E "<(user|group)>"; then echo "L'indice del pacchetto contiene l'utente"; exit 1; fi
 echo "Pacchetto: $(pwd)/$PKG"
