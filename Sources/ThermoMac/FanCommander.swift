@@ -10,7 +10,7 @@ enum CommandFailure: Equatable {
 /// Chi esegue i comandi alle ventole: il servizio di sistema, oppure la simulazione della demo.
 protocol FanCommander: AnyObject {
     func check(completion: @escaping (CommandFailure?) -> Void)
-    func set(percent: Double, completion: @escaping (CommandFailure?) -> Void)
+    func set(percents: [Double], completion: @escaping (CommandFailure?) -> Void)
     func release(completion: @escaping (CommandFailure?) -> Void)
 }
 
@@ -24,9 +24,9 @@ final class HelperClient: FanCommander {
         }
     }
 
-    func set(percent: Double, completion: @escaping (CommandFailure?) -> Void) {
+    func set(percents: [Double], completion: @escaping (CommandFailure?) -> Void) {
         call(completion) { helper, finish in
-            helper.setFans(percent: percent) { finish(Self.failure($0)) }
+            helper.setFans(percents: percents) { finish(Self.failure($0)) }
         }
     }
 
@@ -82,8 +82,8 @@ final class DemoMachine: FanCommander {
 
     func check(completion: @escaping (CommandFailure?) -> Void) { completion(nil) }
 
-    func set(percent: Double, completion: @escaping (CommandFailure?) -> Void) {
-        completion(controller.request(percent: percent).map(CommandFailure.fan))
+    func set(percents: [Double], completion: @escaping (CommandFailure?) -> Void) {
+        completion(controller.request(percents: percents).map(CommandFailure.fan))
     }
 
     func release(completion: @escaping (CommandFailure?) -> Void) {

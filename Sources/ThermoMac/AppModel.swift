@@ -11,13 +11,13 @@ final class AppModel: ObservableObject {
     @Published private(set) var sensors: [Sensor] = []
     @Published private(set) var failure: CommandFailure?
     @Published private(set) var otherFanApp: String?
-    /// La temperatura ammorbidita e la velocità richiesta, quando la curva è attiva.
-    @Published private(set) var curvePosition: CurvePoint?
+    /// Per ogni ventola, la temperatura ammorbidita e la velocità richiesta. Vuoto se la curva non è attiva.
+    @Published private(set) var curvePositions: [CurvePoint] = []
     @Published var settings: Settings {
         didSet {
             guard settings != oldValue else { return }
             settings.save(to: defaults)
-            if settings.source != oldValue.source || settings.mode != oldValue.mode { smoother = TemperatureSmoother() }
+            if settings.mode != oldValue.mode { smoothers = [:] }
             control()
             onChange?()
         }
@@ -37,7 +37,8 @@ final class AppModel: ObservableObject {
     private let queue = DispatchQueue(label: "sensors", qos: .utility)
     private let sensorReader: SensorReader?
     private let fanReader: FanReader?
-    private var smoother = TemperatureSmoother()
+    /// Uno per temperatura: le ventole che seguono la stessa vedono lo stesso valore.
+    private var smoothers: [CurveSource: TemperatureSmoother] = [:]
     private var lastControl: TimeInterval?
     private var timer: Timer?
     private var isPolling = false
@@ -67,7 +68,7 @@ final class AppModel: ObservableObject {
         }
         center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.isAsleep = false
-            self?.smoother = TemperatureSmoother()
+            self?.smoothers = [:]
             self?.poll()
         }
         checkHelper()
@@ -104,10 +105,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Decide la velocità e la manda al servizio, oppure restituisce le ventole a macOS.
+    /// Decide le velocità e le manda al servizio, oppure restituisce le ventole a macOS.
     private func control() {
-        let percent = wantedPercent()
-        guard let percent else {
+        curvePositions = []
+        guard let percents = wantedPercents() else {
             guard needsRelease else { return }
             commander.release { [weak self] failure in
                 if failure == nil { self?.needsRelease = false }
@@ -116,33 +117,37 @@ final class AppModel: ObservableObject {
             return
         }
         needsRelease = true
-        commander.set(percent: percent) { [weak self] failure in self?.setFailure(failure) }
+        commander.set(percents: percents) { [weak self] failure in self?.setFailure(failure) }
     }
 
-    private func wantedPercent() -> Double? {
-        let now = ProcessInfo.processInfo.systemUptime
-        defer { lastControl = now }
-        guard canControlFans, !isAsleep, otherFanApp == nil, failure != .helperOutdated else {
-            curvePosition = nil
-            return nil
-        }
+    private func wantedPercents() -> [Double]? {
+        guard canControlFans, !isAsleep, !fans.isEmpty, otherFanApp == nil, failure != .helperOutdated else { return nil }
         switch settings.mode {
-        case .automatic:
-            curvePosition = nil
-            return nil
-        case .fixed:
-            curvePosition = nil
-            return settings.fixedPercent
+        case .automatic: return nil
+        case .fixed: return fans.map { _ in settings.fixedPercent }
         case .curve:
-            guard let celsius = settings.source.value(in: temperatures) else {
-                curvePosition = nil
-                return nil
+            let smooth = smoothedTemperatures()
+            let positions = fans.indices.compactMap { index -> CurvePoint? in
+                let profile = settings[fan: index, of: fans.count]
+                return smooth[profile.source].map { CurvePoint($0, profile.curve.percent(at: $0)) }
             }
-            let smooth = smoother.next(celsius, elapsed: now - (lastControl ?? now))
-            let percent = settings.curve.percent(at: smooth)
-            curvePosition = CurvePoint(smooth, percent)
-            return percent
+            // Se manca la temperatura di una ventola, tutte tornano a macOS.
+            guard positions.count == fans.count else { return nil }
+            curvePositions = positions
+            return positions.map(\.percent)
         }
+    }
+
+    private func smoothedTemperatures() -> [CurveSource: Double] {
+        let now = ProcessInfo.processInfo.systemUptime
+        let elapsed = now - (lastControl ?? now)
+        lastControl = now
+        var result: [CurveSource: Double] = [:]
+        for source in CurveSource.allCases {
+            guard let celsius = source.value(in: temperatures) else { continue }
+            result[source] = smoothers[source, default: TemperatureSmoother()].next(celsius, elapsed: elapsed)
+        }
+        return result
     }
 
     private func setFailure(_ new: CommandFailure?) {

@@ -49,7 +49,7 @@ public final class FanController {
     private let marker: URL?
     private let now: () -> TimeInterval
 
-    private var requested: Double?
+    private var requested: [Double]?
     private var lastRequest: TimeInterval = 0
     private var emergency = false
     public private(set) var isControlling = false
@@ -65,10 +65,10 @@ public final class FanController {
         isControlling = marker.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
     }
 
-    /// Chiede una velocità (0-100). Va ripetuta: senza rinnovo scade dopo `timeout` secondi.
-    public func request(percent: Double) -> FanError? {
+    /// Chiede una velocità (0-100) per ogni ventola. Va ripetuta: senza rinnovo scade dopo `timeout` secondi.
+    public func request(percents: [Double]) -> FanError? {
         guard !appleSilicon else { return .unsupported }
-        requested = percent.isFinite ? min(max(percent, 0), 100) : 100
+        requested = percents.map { $0.isFinite ? min(max($0, 0), 100) : 100 }
         lastRequest = now()
         return update()
     }
@@ -102,12 +102,13 @@ public final class FanController {
         }
         if hottest >= Self.emergencyOn { emergency = true }
         if hottest < Self.emergencyOff { emergency = false }
-        return apply(percent: emergency ? 100 : requested)
+        return apply(percents: emergency ? requested.map { _ in 100 } : requested)
     }
 
-    private func apply(percent: Double) -> FanError? {
+    private func apply(percents: [Double]) -> FanError? {
         let fans = FanReader(smc: smc).fans()
-        guard !fans.isEmpty, fans.allSatisfy(\.isControllable) else {
+        // Una richiesta con un numero diverso di ventole è ambigua: meglio lasciar fare a macOS.
+        guard !fans.isEmpty, fans.count == percents.count, fans.allSatisfy(\.isControllable) else {
             release()
             return .noFans
         }
@@ -119,7 +120,7 @@ public final class FanController {
             release()
             return .writeFailed
         }
-        for fan in fans {
+        for (fan, percent) in zip(fans, percents) {
             let target = (fan.minimum + (fan.maximum - fan.minimum) * percent / 100).rounded()
             guard smc.write("F\(fan.id)Tg", number: target) else {
                 release()
